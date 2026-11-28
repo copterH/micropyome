@@ -24,7 +24,7 @@ library(cv) # Cross validation
 library(ape)
 library(glmnet) # Linear model
 
-set.seed(12)
+set.seed(123)
 
 
 
@@ -177,7 +177,7 @@ for (i in 1:B){
   
   ### 3.2.4. Evaluation criteria ----
   
-  #### MSE ----
+  #### MSE
   
   MSE1<- mean((val_fg$RDA1 - y1_est)^2)
   MSE2<- mean((val_fg$RDA2 - y2_est)^2)
@@ -185,11 +185,12 @@ for (i in 1:B){
   
   LM_MSE <- rbind(LM_MSE, c(MSE1, MSE2, MSE3))
   
-  #### MAE ----
+  #### MAE
   
   LM_MAE <- rbind(LM_MAE, c(mae(val_fg$RDA1, y1_est),
                             mae(val_fg$RDA2, y2_est),
                             mae(val_fg$RDA3, y3_est)))
+  
   
   ### 3.2.5. Storing coefficients ----
   
@@ -227,7 +228,6 @@ head(LM_MAE)
 LM1_final<- data.frame('LM1'=rapply (full_lm1, mean)) %>% t()
 LM2_final<- data.frame('LM2'=rapply (full_lm2, mean)) %>% t()
 LM3_final<- data.frame('LM3'=rapply (full_lm3, mean)) %>% t()
-
 
 
 ### 3.3.2. Evaluation criteria in LM_scores_train ----
@@ -397,7 +397,7 @@ final_coefs3 <- coef(EN_lm3, s = "lambda.min")
 
 #### 4.3.3. Calculation of Y^ ----
 
-##### Y^  Axe 1 ----
+##### Y^  Axe 1
 EN_y1_est_train<- RDA_coordinates %>% 
   
   #1. Multiplication of coefficient * values
@@ -414,7 +414,7 @@ EN_y1_est_train<- RDA_coordinates %>%
   select(Row.names,RDA1,y_est)
 
 
-##### Y^  Axe 2 ----
+##### Y^  Axe 2
 EN_y2_est_train<- RDA_coordinates %>% 
   
   #1. Multiplication of coefficient * values
@@ -431,7 +431,7 @@ EN_y2_est_train<- RDA_coordinates %>%
   select(Row.names,RDA2,y_est)
 
 
-##### Y^  Axe 3 ----
+##### Y^  Axe 3
 EN_y3_est_train<- RDA_coordinates %>% 
   
   #1. Multiplication of coefficient * values
@@ -448,7 +448,7 @@ EN_y3_est_train<- RDA_coordinates %>%
   select(Row.names,RDA3,y_est)
 
 
-### scores train ----
+#### 4.3.4. Evaluation criteria in EN_scores_train ----
 
 EN_scores_train <- data.frame(row.names = c("Axe1","Axe2","Axe3"))
 
@@ -465,15 +465,23 @@ EN_scores_train$MAE <- c(mae(EN_y1_est_train$RDA1,EN_y1_est_train$y_est),
 
 
 
+# 5. FINAL EVALUATION ----
+
+## 5.1 PROJECTION OF VALIDATION SET ON RDA ----
+
+fitted_values_proj <- data.frame(predict(RDA, x=test_final_env, y=test_final_fg, type="wa"))
+head(fitted_values_proj)
+head(test_final_fg)
 
 
-# FINAL EVALUATION ----
+## 5.2. LINEAR MODEL ----
 
-##Computing the estimated values Y^ of final data (25% of whole dataset) ----
 
-### LINEAR MODEL ----
+### 5.2.1. Calculation of Y^ eval ----
+# Computing the estimated values Y^ of final data (25% of whole dataset)
 
-####Y^  Axe 1 ----
+
+#### Y^  Axe 1
 
 FINAL_lm1_y_predict<- test_final_env %>% 
   
@@ -490,7 +498,8 @@ FINAL_lm1_y_predict<- test_final_env %>%
   #3. Select to have only y1_est
   select(y_est)
 
-####Y^  Axe 2 ----
+
+#### Y^  Axe 2
 
 FINAL_lm2_y_predict<- test_final_env %>% 
   
@@ -508,7 +517,7 @@ FINAL_lm2_y_predict<- test_final_env %>%
   select(y_est)
 
 
-####Y^  Axe 3 ----
+#### Y^  Axe 3
 
 FINAL_lm3_y_predict<- test_final_env %>% 
   
@@ -528,27 +537,27 @@ FINAL_lm3_y_predict<- test_final_env %>%
 Ypredict_lm <- data.frame('Y_final_est1'=FINAL_lm1_y_predict$y_est, 
                           'Y_final_est2'=FINAL_lm2_y_predict$y_est,
                           'Y_final_est3'=FINAL_lm3_y_predict$y_est, row.names = row.names(FINAL_lm1_y_predict))
-#Evaluation criteria
+
+
+### 5.2.2. Evaluation criteria in LM_scores_eval ----
+
 LM_scores_eval<-data.frame(row.names = c("Axe1","Axe2","Axe3"))
-#RMSE
+
 LM_scores_eval$RMSE<-c(sqrt(mean((fitted_values_proj$RDA1 - Ypredict_lm$Y_final_est1)^2)),
                        sqrt(mean((fitted_values_proj$RDA2 - Ypredict_lm$Y_final_est2)^2)),
                        sqrt(mean((fitted_values_proj$RDA3 - Ypredict_lm$Y_final_est3)^2)))
 
-
-
-## MAE = Mean Absolute Error ----
 LM_scores_eval$MAE <- c(mae(fitted_values_proj$RDA1, Ypredict_lm$Y_final_est1),
                         mae(fitted_values_proj$RDA2, Ypredict_lm$Y_final_est2),
                         mae(fitted_values_proj$RDA3, Ypredict_lm$Y_final_est3))
 
 
+## 5.3. ELASTICNET ----
 
-## FINAL EVALUATION OF EN ----
+### 5.3.1. Calculation of Y^ eval ----
 
-### Calculation of Y^ eval ----
 
-#### Y^  Axe 1 ----
+#### Y^  Axe 1
 EN_y1_est_eval<- test_final_env %>% 
   
   #1. Multiplication of coefficient * values
@@ -565,7 +574,7 @@ EN_y1_est_eval<- test_final_env %>%
   select(y_est)
 
 
-#### Y^  Axe 2 ----
+#### Y^  Axe 2
 EN_y2_est_eval<- test_final_env %>% 
   
   #1. Multiplication of coefficient * values
@@ -582,7 +591,7 @@ EN_y2_est_eval<- test_final_env %>%
   select(y_est)
 
 
-#### Y^  Axe 3 ----
+#### Y^  Axe 3
 EN_y3_est_eval<- test_final_env %>% 
   
   #1. Multiplication of coefficient * values
@@ -602,7 +611,7 @@ EN_predict_eval <- data.frame('Y3_final_predict'=EN_y1_est_eval$y_est,
                               'Y2_final_predict'=EN_y2_est_eval$y_est,
                               'Y3_final_predict'=EN_y3_est_eval$y_est, row.names = row.names(EN_y1_est_eval))
 
-## Calculation of scores ----
+### 5.3.2. Evaluation criteria in EN_scores_eval ----
 
 EN_scores_eval <- data.frame(row.names = c("Axe1","Axe2","Axe3"))
 
@@ -616,121 +625,44 @@ EN_scores_eval$MAE <- c(mae(fitted_values_proj$RDA1,EN_y1_est_eval$y_est),
 
 
 
-## Projection of real and estimated values ----
+## 5.4. PROJECTION OF REAL AND ESTIMATED VALUES ON PLOT ----
 
-fitted_values_proj <- data.frame(predict(RDA, x=test_final_env, y=test_final_fg, type="wa"))
-head(fitted_values_proj)
-head(test_final_fg)
 plot(RDA, display = c("species", "reg"))# inbertia on the axis by variable Y :  fonctionnal group
 plot(RDA, display = c("reg", "sp"))#biplot
 plot(RDA, display = "wa")
 points(fitted_values_proj[,1:2], col = "red", pch = 19)
-
 points(Ypredict_lm[, 1:2], col = "blue", pch = 19)  
 points(EN_predict_eval[, 1:2], col = "chartreuse", pch = 19)  
 
+plot(RDA, choices = c(2,3), display = c("species", "reg"))# inbertia on the axis by variable Y :  fonctionnal group
+plot(RDA, choices = c(2,3), display = c("reg", "sp"))#biplot
+plot(RDA, choices = c(2,3), display = "wa")
+points(fitted_values_proj[,2:3], col = "red", pch = 19)
+points(Ypredict_lm[, 2:3], col = "blue", pch = 19)  
+points(EN_predict_eval[, 2:3], col = "chartreuse", pch = 19)
+
+plot(RDA, choices = c(1,3), display = c("species", "reg"))# inbertia on the axis by variable Y :  fonctionnal group
+plot(RDA, choices = c(1,3), display = c("reg", "sp"))#biplot
+plot(RDA, choices = c(1,3), display = "wa")
+points(fitted_values_proj[,c(1,3)], col = "red", pch = 19)
+
+points(Ypredict_lm[, c(1,3)], col = "blue", pch = 19)  
+points(EN_predict_eval[, c(1,3)], col = "chartreuse", pch = 19)
 
 
-
-# FINAL EVALUATION ----
-
-##Computing the estimated values Y^ of final data (25% of whole dataset) ----
-
-### LINEAR MODEL ----
-
-####Y^  Axe 1 ----
-
-FINAL_lm1_y_predict<- test_final_env %>% 
-  
-  #1. Multiplication of coefficient * values
-  mutate(
-    across( #across : apply function to multiple columns
-      all_of(cols), #were to apply it
-      ~ .x * as.numeric(LM1_final['LM1',cur_column()]))) %>% #which function. Here multiply the column by the coefficient factor
-  
-  #2. Sum of coefficient and add intercept
-  mutate(y_est=rowSums(across(all_of(cols)))) %>%
-  mutate(y_est, y_est=y_est + as.numeric(LM1_final['LM1','Intercept'])) %>%
-  
-  #3. Select to have only y1_est
-  select(y_est)
-
-####Y^  Axe 2 ----
-
-FINAL_lm2_y_predict<- test_final_env %>% 
-  
-  #1. Multiplication of coefficient * values
-  mutate(
-    across( #across : apply function to multiple columns
-      all_of(cols), #were to apply it
-      ~ .x * as.numeric(LM2_final['LM2',cur_column()]))) %>% #which function. Here multiply the column by the coefficient factor
-  
-  #2. Sum of coefficient and add intercept
-  mutate(y_est=rowSums(across(all_of(cols)))) %>%
-  mutate(y_est, y_est=y_est + as.numeric(LM2_final['LM2','Intercept'])) %>%
-  
-  #3. Select to have only y2_est
-  select(y_est)
-
-
-####Y^  Axe 3 ----
-
-FINAL_lm3_y_predict<- test_final_env %>% 
-  
-  #1. Multiplication of coefficient * values
-  mutate(
-    across( #across : apply function to multiple columns
-      all_of(cols), #were to apply it
-      ~ .x * as.numeric(LM3_final['LM3',cur_column()]))) %>% #which function. Here multiply the column by the coefficient factor
-  
-  #2. Sum of coefficient and add intercept
-  mutate(y_est=rowSums(across(all_of(cols)))) %>%
-  mutate(y_est, y_est=y_est + as.numeric(LM3_final['LM3','Intercept'])) %>%
-  
-  #3. Select to have only y2_est
-  select(y_est)
-
-Ypredict_lm <- data.frame('Y_final_est1'=FINAL_lm1_y_predict$y_est, 
-                          'Y_final_est2'=FINAL_lm2_y_predict$y_est,
-                          'Y_final_est3'=FINAL_lm3_y_predict$y_est, row.names = row.names(FINAL_lm1_y_predict))
-
-
-
-## Projection of real and estimated values ----
-
-fitted_values_proj <- data.frame(predict(RDA, x=test_final_env, y=test_final_fg, type="wa"))
-head(fitted_values_proj)
-head(test_final_fg)
-plot(RDA, display = c("species", "reg"))# inertia on the axis by variable Y :  fonctionnal group
-plot(RDA, display = c("reg", "sp"))#biplot
-plot(RDA, display = "wa")
-points(fitted_values_proj[,1:2], col = "red", pch = 19)
-
-points(Ypredict_lm[, 1:2], col = "blue", pch = 19)  
-points(EN_predict_eval[, 1:2], col = "chartreuse", pch = 19)  
-
-#Evaluation criteria
-LM_scores_eval<-data.frame(row.names = c("Axe1","Axe2","Axe3"))
-#RMSE
-LM_scores_eval$RMSE<-c(sqrt(mean((fitted_values_proj$RDA1 - Ypredict_lm$Y_final_est1)^2)),
-                       sqrt(mean((fitted_values_proj$RDA2 - Ypredict_lm$Y_final_est2)^2)),
-                       sqrt(mean((fitted_values_proj$RDA3 - Ypredict_lm$Y_final_est3)^2)))
-
-
-
-## MAE = Mean Absolute Error ----
-LM_scores_eval$MAE <- c(mae(fitted_values_proj$RDA1, Ypredict_lm$Y_final_est1),
-                        mae(fitted_values_proj$RDA2, Ypredict_lm$Y_final_est2),
-                        mae(fitted_values_proj$RDA3, Ypredict_lm$Y_final_est3))
-
-
-
+# 6. INTERPRETATION ----
 
 "Interpretation:
 Linear model (train vs eval):
-
+axe 1 train=eval
+axe 2 train>eval
+axe 3 train >eval 
 
 Elastic net (train vs eval): 
+
+axe 1
+axe 2
+axe 3
 
 Best model between the two:
 
@@ -743,3 +675,24 @@ LM_scores_train
 LM_scores_eval
 EN_scores_train
 EN_scores_eval
+
+"> LM_scores_train
+          RMSE       MAE
+Axe1 0.1956822 0.1543046
+Axe2 0.5471387 0.3405952
+Axe3 0.4938292 0.3544879
+> LM_scores_eval
+          RMSE       MAE
+Axe1 0.1962637 0.1576977
+Axe2 0.3404107 0.2407355
+Axe3 0.2993943 0.2289791
+> EN_scores_train
+          RMSE       MAE
+Axe1 0.1683120 0.1355889
+Axe2 0.4396053 0.2455159
+Axe3 0.3896356 0.2879509
+> EN_scores_eval
+          RMSE       MAE
+Axe1 0.1798440 0.1464854
+Axe2 0.2415496 0.1342493
+Axe3 0.2770091 0.2170606"
