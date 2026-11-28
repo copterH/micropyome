@@ -103,6 +103,7 @@ plot(RDA, display = "wa") # points
 ## 2.2. Merging with environemental variables ----
 
 RDA_coordinates<-data.frame(merge(RDA_coordinates,env_observed,by=0))%>% as.data.frame()
+
 # ??? as.data.frame() utile ?
 
 # Taking the variables names 
