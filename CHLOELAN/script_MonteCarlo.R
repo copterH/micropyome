@@ -206,6 +206,7 @@ colnames(full_lm1) <- c("Intercept", "pC", "cn", "pH", "NPP", "map", "mat", "for
                         "relEM", "P", "K", "Ca", "Mg")
 colnames(full_lm2) <- c("Intercept", "pC", "cn", "pH", "NPP", "map", "mat", "forest", "conifer",
                         "relEM", "P", "K", "Ca", "Mg")
+
 colnames(full_lm3) <- c("Intercept", "pC", "cn", "pH", "NPP", "map", "mat", "forest", "conifer",
                         "relEM", "P", "K", "Ca", "Mg")
 
