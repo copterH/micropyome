@@ -469,7 +469,7 @@ EN_scores_train$MAE <- c(mae(EN_y1_est_train$RDA1,EN_y1_est_train$y_est),
 
 ## 5.1 PROJECTION OF VALIDATION SET ON RDA ----
 
-fitted_values_proj <- data.frame(predict(RDA, x=test_final_env, y=test_final_fg, type="wa"))
+fitted_values_proj <- data.frame(predict(RDA, newdata=test_final_fg, type="wa"))
 head(fitted_values_proj)
 head(test_final_fg)
 
@@ -650,7 +650,7 @@ points(EN_predict_eval[, c(1,3)], col = "chartreuse3", pch = 19)
 
 "Interpretation:
 Linear model (train vs eval):
-axe 1 train=eval
+axe 1 train<eval
 axe 2 train>eval
 axe 3 train >eval 
 
@@ -662,12 +662,16 @@ axe 3 train>eval
 
 Best model between the two:
 
-axe 1 LM==EN
-axe 2 LM<EN
-axe 3 LM>EN
+axe 1 LM>EN mais pas beaucoup
+axe 2 LM>EN
+axe 3 LM>EN mais pas beaucoup
 
 Biological interpretation:
+RDA1: ectomycorrhizal rate (saprotrophs one side(-), ectomycorrhizal on the other (+), linked with relEM)
+RDA2: Chemical properties (one side high precipitation, high c/N (humus accumulation) and high Ca, P, Mg)
+RDA3: Type of forest (pH, forest, ectomycorhizal)
 
+models do not represents the best the outliers but have a mean predictions of the repartitions 
 
 "
 LM_scores_train
@@ -675,23 +679,23 @@ LM_scores_eval
 EN_scores_train
 EN_scores_eval
 
-" LM_scores_train
+"> LM_scores_train
           RMSE       MAE
 Axe1 0.1956822 0.1543046
 Axe2 0.5471387 0.3405952
 Axe3 0.4938292 0.3544879
 > LM_scores_eval
           RMSE       MAE
-Axe1 0.1962637 0.1576977
-Axe2 0.3404107 0.2407355
-Axe3 0.2993943 0.2289791
+Axe1 0.2214927 0.1803656
+Axe2 0.3481451 0.2647986
+Axe3 0.2931907 0.2390732
 > EN_scores_train
           RMSE       MAE
-Axe1 0.1583512 0.1294072
-Axe2 0.4409619 0.2425839
-Axe3 0.4099331 0.2947403
+Axe1 0.1665808 0.1314099
+Axe2 0.4228344 0.2421292
+Axe3 0.3949604 0.2820174
 > EN_scores_eval
           RMSE       MAE
-Axe1 0.1999764 0.1609122
-Axe2 0.2463281 0.1345786
-Axe3 0.2367286 0.1741812"
+Axe1 0.2142471 0.1653814
+Axe2 0.2566694 0.1871282
+Axe3 0.2812062 0.2108504"
