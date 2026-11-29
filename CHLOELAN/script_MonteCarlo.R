@@ -250,7 +250,7 @@ LM_scores_train$MAE <- c(mean(LM_MAE$MAE1),
 
 
 ## 4.1. Initialization out of loop ----
-
+set.seed(732) #123, 456
 n <- matrix(ncol = 0, nrow = 3)
 scores <- data.frame(n)
 
@@ -628,26 +628,22 @@ EN_scores_eval$MAE <- c(mae(fitted_values_proj$RDA1,EN_y1_est_eval$y_est),
 ## 5.4. PROJECTION OF REAL AND ESTIMATED VALUES ON PLOT ----
 
 plot(RDA, display = c("species", "reg"))# inbertia on the axis by variable Y :  fonctionnal group
-plot(RDA, display = c("reg", "sp"))#biplot
 plot(RDA, display = "wa")
 points(fitted_values_proj[,1:2], col = "red", pch = 19)
 points(Ypredict_lm[, 1:2], col = "blue", pch = 19)  
-points(EN_predict_eval[, 1:2], col = "chartreuse", pch = 19)  
+points(EN_predict_eval[, 1:2], col = "chartreuse3", pch = 19)  
 
 plot(RDA, choices = c(2,3), display = c("species", "reg"))# inbertia on the axis by variable Y :  fonctionnal group
-plot(RDA, choices = c(2,3), display = c("reg", "sp"))#biplot
 plot(RDA, choices = c(2,3), display = "wa")
 points(fitted_values_proj[,2:3], col = "red", pch = 19)
 points(Ypredict_lm[, 2:3], col = "blue", pch = 19)  
-points(EN_predict_eval[, 2:3], col = "chartreuse", pch = 19)
+points(EN_predict_eval[, 2:3], col = "chartreuse3", pch = 19)
 
-plot(RDA, choices = c(1,3), display = c("species", "reg"))# inbertia on the axis by variable Y :  fonctionnal group
-plot(RDA, choices = c(1,3), display = c("reg", "sp"))#biplot
+plot(RDA, choices = c(1,3), display = c("species", "reg"))
 plot(RDA, choices = c(1,3), display = "wa")
 points(fitted_values_proj[,c(1,3)], col = "red", pch = 19)
-
 points(Ypredict_lm[, c(1,3)], col = "blue", pch = 19)  
-points(EN_predict_eval[, c(1,3)], col = "chartreuse", pch = 19)
+points(EN_predict_eval[, c(1,3)], col = "chartreuse3", pch = 19)
 
 
 # 6. INTERPRETATION ----
@@ -660,12 +656,15 @@ axe 3 train >eval
 
 Elastic net (train vs eval): 
 
-axe 1
-axe 2
-axe 3
+axe 1 train<eval mais pas beaucoup
+axe 2 train>eval
+axe 3 train>eval
 
 Best model between the two:
 
+axe 1 LM==EN
+axe 2 LM<EN
+axe 3 LM>EN
 
 Biological interpretation:
 
@@ -676,7 +675,7 @@ LM_scores_eval
 EN_scores_train
 EN_scores_eval
 
-"> LM_scores_train
+" LM_scores_train
           RMSE       MAE
 Axe1 0.1956822 0.1543046
 Axe2 0.5471387 0.3405952
@@ -688,11 +687,11 @@ Axe2 0.3404107 0.2407355
 Axe3 0.2993943 0.2289791
 > EN_scores_train
           RMSE       MAE
-Axe1 0.1683120 0.1355889
-Axe2 0.4396053 0.2455159
-Axe3 0.3896356 0.2879509
+Axe1 0.1583512 0.1294072
+Axe2 0.4409619 0.2425839
+Axe3 0.4099331 0.2947403
 > EN_scores_eval
           RMSE       MAE
-Axe1 0.1798440 0.1464854
-Axe2 0.2415496 0.1342493
-Axe3 0.2770091 0.2170606"
+Axe1 0.1999764 0.1609122
+Axe2 0.2463281 0.1345786
+Axe3 0.2367286 0.1741812"
