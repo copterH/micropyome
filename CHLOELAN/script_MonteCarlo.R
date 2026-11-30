@@ -625,6 +625,7 @@ EN_scores_eval$MAE <- c(mae(fitted_values_proj$RDA1,EN_y1_est_eval$y_est),
 
 
 
+
 ## 5.4. PROJECTION OF REAL AND ESTIMATED VALUES ON PLOT ----
 
 plot(RDA, display = c("species", "reg"))# inbertia on the axis by variable Y :  fonctionnal group
