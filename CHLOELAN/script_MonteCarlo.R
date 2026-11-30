@@ -367,7 +367,7 @@ final_lambda2 <- mean(df_hp2[,"best_lambda"])
 
 
 
-summary(df_hp3) # ??? keep the commentar ? #Pb: bcp de valeurs très hautes qui gonflent la moyenne ->  est ce que la médiane serait mieux ?
+summary(df_hp3) # ??? keep the commentary ? #Pb: a lot of high values that blow up the mean->  would the median be better ?
 final_alpha3 <- mean(df_hp3[,"best_alpha"])
 print(final_alpha3)
 print(sd(df_hp3[,"best_alpha"]))
@@ -628,13 +628,13 @@ EN_scores_eval$MAE <- c(mae(fitted_values_proj$RDA1,EN_y1_est_eval$y_est),
 
 ## 5.4. PROJECTION OF REAL AND ESTIMATED VALUES ON PLOT ----
 
-plot(RDA, display = c("species", "reg"))# inbertia on the axis by variable Y :  fonctionnal group
+plot(RDA, display = c("species", "reg"))# inertia on the axis by variable Y :  functional group
 plot(RDA, display = "wa")
 points(fitted_values_proj[,1:2], col = "red", pch = 19)
 points(Ypredict_lm[, 1:2], col = "blue", pch = 19)  
 points(EN_predict_eval[, 1:2], col = "chartreuse3", pch = 19)  
 
-plot(RDA, choices = c(2,3), display = c("species", "reg"))# inbertia on the axis by variable Y :  fonctionnal group
+plot(RDA, choices = c(2,3), display = c("species", "reg"))# inertia on the axis by variable Y :  functional group
 plot(RDA, choices = c(2,3), display = "wa")
 points(fitted_values_proj[,2:3], col = "red", pch = 19)
 points(Ypredict_lm[, 2:3], col = "blue", pch = 19)  
@@ -662,17 +662,17 @@ axe 2 train>eval
 axe 3 train>eval
 
 Best model between the two:
-
-axe 1 LM>EN mais pas beaucoup
+(based on RMSE and MAE scores)
+axe 1 LM>EN but not much
 axe 2 LM>EN
-axe 3 LM>EN mais pas beaucoup
+axe 3 LM>EN but not much
 
 Biological interpretation:
 RDA1: ectomycorrhizal rate (saprotrophs one side(-), ectomycorrhizal on the other (+), linked with relEM)
 RDA2: Chemical properties (one side high precipitation, high c/N (humus accumulation) and high Ca, P, Mg)
 RDA3: Type of forest (pH, forest, ectomycorhizal)
 
-models do not represents the best the outliers but have a mean predictions of the repartitions 
+Models do not represent the best the outliers but have a mean prediction of the repartitions.  
 
 "
 LM_scores_train
