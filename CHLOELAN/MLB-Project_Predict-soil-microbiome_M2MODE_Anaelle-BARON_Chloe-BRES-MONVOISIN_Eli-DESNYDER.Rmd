@@ -45,9 +45,9 @@ Fungi are key species of ecosystems, controlling nutrient cycles, water availabi
 However, spatial species distribution can vary greatly depending on soil properties, climate, biotope, etc. thus can be difficult to predict. 
 Can we forsee the structure of soil fungal communities using environmental data at the scale of ecological guild?
 To answer this challenge, we based our work on the article of @aouabedsoil2026, with GitHub repository of the article [here](https://github.com/Vincent-Therrien/micropyome), which focused more on the whole microbial communities at a species scale.
-Data were taken initially from the article of @averill_soil_2021. They consist of one table of environmental data per site and a table of the percentage of each fungal ecological guild for each site (Plant Pathogen, Animal Pathogen, Saprotroph, Wood Saprotroph, Ectomycorrhizal and Other). The environmental data are Percentage of carbon (pC), Soil ratio of carbon to nitrogen (cn), Net primary productivity (NPP), Mean annual precipitation (map), Mean annual temperature (mat), Soil pH (pH), Presence of forest vegetation (forest), Presence of conifers (conifer), Relative abundance of ectomycorrhizal trees (relEM).
+Data were taken initially from the article of @averill_soil_2021. They consist of one table of environmental data per site and a table of the percentage of each fungal ecological guild for each site (Plant Pathogen, Animal Pathogen, Saprotroph, Wood Saprotroph, Ectomycorrhizal and Other). The environmental data are Percentage of carbon (pC), Soil ratio of carbon to nitrogen (cn), Net primary productivity (NPP), Mean annual precipitation (map), Mean annual temperature (mat), Soil pH (pH), Presence of forest vegetation (forest), Presence of conifers (conifer), Relative abundance of ectomycorrhizal trees (relEM), Phosphorus concentration (P), Potassium concentration (K), Calcium concentration (Ca) and Magnesium concentration (Mg).
            
-For our project, we selected only Averill's data, and not NEON database data, as the later had repeated metabarcoding points on the same sites. This repeated measure implied supplementary analysis on potential link between values, as well as hypothesis that NEON and Averill databases had a sampling protocol similar enough to not impact the analysis of data if mixed together. Those reasons led us to consider only Averill data. 
+For our project, we selected only Averill's data, and not NEON database data, as the later had repeated metabarcoding points on the same sites. This repeated measure implied supplementary analysis on potential link between values, as well as hypothesis that NEON and Averill databases had a sampling protocol similar enough to not impact the analysis of data if mixed together. Those reasons led us to consider only Averill data. We also decided to focus on fungal guild and not families/species of fungi to determine if the environment can help to predict dominant guild in the ecosystem. 
 
 RDA, or Redundancy Analysis, is a multivariate statistical technique designed to explore the relationships between a set of response variables and explanatory variables, providing here insights into how environmental factors influence fungal guild distribution @souza_redundancy_2025. 
 The aim of the project is to predict RDA coordinates calculated from our dataset using first a linear model, then adding elastic net to it. Validation of the models was made using 25% of the dataset, and training was made using MonteCarlo method with a 2/3 vs 1/3 for estimation of parameters (learning) and cross validation.
@@ -95,8 +95,7 @@ env_observed<-setdiff(file_env,test_final_env)
 
 
 # 2. RDA
-Redondancy analysis
-
+A redundancy analysis was made to predict the fungal guild with the environmental data.
 
 ```{r}
 RDA <- rda(fg_observed ~ pC + cn + pH + NPP + map + mat + forest +
@@ -105,19 +104,32 @@ RDA <- rda(fg_observed ~ pC + cn + pH + NPP + map + mat + forest +
 ```
 
 ## 2.1. Extracting the RDA axes
+We choose to predict only the first three axes for the coordinate, as they were the most significant in explaining the model.
 ```{r}
 test<-RDA$CCA$u[,1:3] # Extract the RDA coordinates.
 
-RDA_coordinates<-scores(RDA, display = "sites", choices = 1:3, scaling = 2) # sp? ???
-# RDA_coordinates
+RDA_coordinates<-scores(RDA, display = "sites", choices = 1:3, scaling = 2) 
 
+```
+
+Visualisation of Axis 1 and 2:
+```{r, fig.show="hold", out.width="50%"}
 ### Visualisation of the RDA ----
-
 # scores(RDA, display = "sites", choices = 1:3, scaling = "sp") # find same result as the previous line : score on the sample axis : 
 # scores(RDA, display = "species", choices = 1:3, scaling = 3) # inertia on the axis by variable Y : functionnal group 
 plot(RDA, display = c("reg", "sp")) # biplot
 plot(RDA, display = "wa") # points
 ```
+RDA1 represents ectomycorrhizal rate, with saprotrophs on negative values, so fungi not doing symbiosis, and  ectomycorrhizal on the positive side, linked with Relative abundance of ectomycorrhizal trees relEM, as they are found only in association with trees capable of mycorrhizal symbiosis.
+RDA2 however reprensents more the chemical properties of the soil and the climate, in negative values are located sites with high high precipitation, high c/N (humus accumulation) and high Ca, P, Mg. 
+
+Visualisation of Axis 2 and 3:
+```{r, fig.show="hold", out.width="50%"}
+plot(RDA, choices = c(2,3), display = c("species", "reg"))
+plot(RDA, choices = c(2,3), display = "wa")
+```
+RDA 3 is similar to RDA1 for the ectomycorrhizal representation, but coupled with the type of environment with the pH, forest vegetation and presence of conifers.
+
 
 ## 2.2. Merging with environemental variables
 ```{r}
@@ -157,7 +169,6 @@ LM_MAE <- data.frame(n)
 ```{r}
 for (i in 1:B){
   
-  # print(paste0(i,"/100"))
   
   ### 3.2.1. Initialization ----
   
@@ -232,12 +243,6 @@ colnames(full_lm3) <- c("Intercept", "pC", "cn", "pH", "NPP", "map", "mat", "for
 colnames(LM_MSE) <- c("MSE1", "MSE2", "MSE3")
 colnames(LM_MAE) <- c("MAE1", "MAE2", "MAE3")
 
-# head(full_lm1)
-# head(full_lm2)
-# head(full_lm3)
-# 
-# head(LM_MSE)
-# head(LM_MAE)
 ```
 
 ### 3.3.1. Final mean Linear Model
@@ -288,7 +293,7 @@ B<-100
 ## 4.2. ____Loop____
 ``` {r}
 for (i in 1:B){
-  # print(paste0(i,"/100"))
+
   
   ### 4.2.1. Initialization ----
   
@@ -388,7 +393,7 @@ final_lambda2 <- mean(df_hp2[,"best_lambda"])
 
 
 
-summary(df_hp3) # ??? keep the commentary ? #Pb: a lot of high values that blow up the mean->  would the median be better ?
+summary(df_hp3)
 final_alpha3 <- mean(df_hp3[,"best_alpha"])
 print(final_alpha3)
 print(sd(df_hp3[,"best_alpha"]))
@@ -440,9 +445,9 @@ EN_y2_est_train<- RDA_coordinates %>%
   
   #1. Multiplication of coefficient * values
   mutate(
-    across( #across : apply function to multiple columns
-      all_of(cols), #were to apply it
-      ~ .x * as.numeric(final_coefs2[cur_column(),]))) %>% #which function. Here multiply the column by the coefficient factor
+    across( 
+      all_of(cols),
+      ~ .x * as.numeric(final_coefs2[cur_column(),]))) %>% 
   
   #2. Sum of coefficient and add intercept
   mutate(y_est=rowSums(across(all_of(cols)))) %>%
@@ -457,9 +462,9 @@ EN_y3_est_train<- RDA_coordinates %>%
   
   #1. Multiplication of coefficient * values
   mutate(
-    across( #across : apply function to multiple columns
-      all_of(cols), #were to apply it
-      ~ .x * as.numeric(final_coefs3[cur_column(),]))) %>% #which function. Here multiply the column by the coefficient factor
+    across( 
+      all_of(cols),
+      ~ .x * as.numeric(final_coefs3[cur_column(),]))) %>%
   
   #2. Sum of coefficient and add intercept
   mutate(y_est=rowSums(across(all_of(cols)))) %>%
@@ -652,19 +657,23 @@ EN_scores_eval$MAE <- c(mae(fitted_values_proj$RDA1,EN_y1_est_eval$y_est),
 
 
 ## 5.4. PROJECTION OF REAL AND ESTIMATED VALUES ON PLOT
-```{r}
+```{r,fig.show="hold", out.width="50%"}
 plot(RDA, display = c("species", "reg"))# inertia on the axis by variable Y :  functional group
 plot(RDA, display = "wa")
 points(fitted_values_proj[,1:2], col = "red", pch = 19)
 points(Ypredict_lm[, 1:2], col = "blue", pch = 19)  
 points(EN_predict_eval[, 1:2], col = "chartreuse3", pch = 19)  
+```
 
+```{r,fig.show="hold", out.width="50%"}
 plot(RDA, choices = c(2,3), display = c("species", "reg"))# inertia on the axis by variable Y :  functional group
 plot(RDA, choices = c(2,3), display = "wa")
 points(fitted_values_proj[,2:3], col = "red", pch = 19)
 points(Ypredict_lm[, 2:3], col = "blue", pch = 19)  
 points(EN_predict_eval[, 2:3], col = "chartreuse3", pch = 19)
+```
 
+```{r,fig.show="hold", out.width="50%"}
 plot(RDA, choices = c(1,3), display = c("species", "reg"))
 plot(RDA, choices = c(1,3), display = "wa")
 points(fitted_values_proj[,c(1,3)], col = "red", pch = 19)
@@ -705,25 +714,3 @@ LM_scores_eval
 EN_scores_train
 EN_scores_eval
 ```
-
-
-> LM_scores_train
-          RMSE       MAE
-Axe1 0.1956822 0.1543046
-Axe2 0.5471387 0.3405952
-Axe3 0.4938292 0.3544879
-> LM_scores_eval
-          RMSE       MAE
-Axe1 0.2214927 0.1803656
-Axe2 0.3481451 0.2647986
-Axe3 0.2931907 0.2390732
-> EN_scores_train
-          RMSE       MAE
-Axe1 0.1665808 0.1314099
-Axe2 0.4228344 0.2421292
-Axe3 0.3949604 0.2820174
-> EN_scores_eval
-          RMSE       MAE
-Axe1 0.2142471 0.1653814
-Axe2 0.2566694 0.1871282
-Axe3 0.2812062 0.2108504"
