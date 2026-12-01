@@ -1,0 +1,17 @@
+Infos de moi-même à moi-même
+Restant :
+3. LM
+	B=100, formule mathematique, formule MSE et RMSE.
+4. EN
+	B=100, formule mathematique, explication estimation alpha et lambda
+5. Final eval
+	Projection a expliquer en detail
+	formule MAE
+	Projection graphique a developper ?
+6.Interpretation
+	train vs eval pour LM, EN;
+	Best model
+	Interpret biologique
+	+ Ouverture potentiel k-NN car ici que des modèles linéaires
+	Tests sur NEON pour voir si application possible du modèle
+	
