@@ -1,15 +1,19 @@
 ---
 title: "Machine Learning for Biology Project Predict-soil-microbiome_M2MODE"
 author: "Chloe_Bres-Monvoisin,Eli_Desnyder, Anaelle_Baron"
-
-""
 date: "`r Sys.Date()`"
-output: html_document
+output:
+  html_document:
+    toc: TRUE
+  
 ---
 
 # 0. PREPARING WORKSPACE ----
 
 ``` {r}
+#| include: false
+
+
 # Cleaning environment
 
 rm(list=ls())
@@ -32,6 +36,9 @@ set.seed(123)
 # 1. DATA SET UP ----
 
 ``` {r}
+#| include: false
+
+
 ## 1.1. DATA IMPORTATION ----
 
 ### Functionnal groups ----
@@ -69,42 +76,34 @@ env_observed<-setdiff(file_env,test_final_env)
 
 
 # 2. RDA ----
-```{r}
-# Redondancy analysis
+Redondancy analysis
 
+
+```{r}
 RDA <- rda(fg_observed ~ pC + cn + pH + NPP + map + mat + forest +
                          conifer + relEM +P + K + Ca + Mg, 
                          data = env_observed)
-
+```
 
 ## 2.1. Extracting the RDA axes ----
-
+```{r}
 test<-RDA$CCA$u[,1:3] # Extract the RDA coordinates.
 
-
-# ???
-#display = sites or  species (functionnal groups)
-#choices= axis
-#scaling ="none", "sites", "species", or "symmetric", which correspond to the values 0, 1, 2, and 3 respectively
-
 RDA_coordinates<-scores(RDA, display = "sites", choices = 1:3, scaling = 2) # sp? ???
-RDA_coordinates
+# RDA_coordinates
 
 ### Visualisation of the RDA ----
 
 scores(RDA, display = "sites", choices = 1:3, scaling = "sp") # find same result as the previous line : score on the sample axis : 
 scores(RDA, display = "species", choices = 1:3, scaling = 3) # inertia on the axis by variable Y : functionnal group 
-plot(RDA, display = c("species", "reg"))
 plot(RDA, display = c("reg", "sp")) # biplot
 plot(RDA, display = "wa") # points
-# plot(RDA, display = "cn") # var X
-
+```
 
 ## 2.2. Merging with environemental variables ----
-
+```{r}
 RDA_coordinates<-data.frame(merge(RDA_coordinates,env_observed,by=0))%>% as.data.frame()
 
-# ??? as.data.frame() utile ?
 
 # Taking the variables names 
 
@@ -116,9 +115,9 @@ cols<-intersect(names(RDA_coordinates), names(env_observed)) # select all factor
 
 # 3. LINEAR MODEL ----
 
-```{r}
-## 3.1. Initialization out of loop ----
 
+## 3.1. Initialization out of loop ----
+```{r}
 B <- 100 # Number of iterations for the loop
 
 # Empty dataframe for saving all the LM inside the loop
@@ -133,13 +132,13 @@ full_lm3 <- data.frame(m)
 n <- matrix(ncol=0, nrow=3)
 LM_MSE <- data.frame(n)
 LM_MAE <- data.frame(n)
-
+```
 
 ## 3.2. ____Loop____ ----
-
+```{r}
 for (i in 1:B){
   
-  print(paste0(i,"/100"))
+  # print(paste0(i,"/100"))
   
   ### 3.2.1. Initialization ----
   
@@ -199,10 +198,10 @@ for (i in 1:B){
   full_lm3 <- rbind(full_lm3, linear_model3$coefficients)
    
 }
-
+```
 
 ## 3.3. ____End of loop____ ----
-
+```{r}
 colnames(full_lm1) <- c("Intercept", "pC", "cn", "pH", "NPP", "map", "mat", "forest", "conifer",
                         "relEM", "P", "K", "Ca", "Mg")
 colnames(full_lm2) <- c("Intercept", "pC", "cn", "pH", "NPP", "map", "mat", "forest", "conifer",
@@ -214,24 +213,24 @@ colnames(full_lm3) <- c("Intercept", "pC", "cn", "pH", "NPP", "map", "mat", "for
 colnames(LM_MSE) <- c("MSE1", "MSE2", "MSE3")
 colnames(LM_MAE) <- c("MAE1", "MAE2", "MAE3")
 
-head(full_lm1)
-head(full_lm2)
-head(full_lm3)
-
-head(LM_MSE)
-head(LM_MAE)
-
+# head(full_lm1)
+# head(full_lm2)
+# head(full_lm3)
+# 
+# head(LM_MSE)
+# head(LM_MAE)
+```
 
 ### 3.3.1. Final mean Linear Model ----
-
+```{r}
 # Creation of the final model : its coefficients are the mean of coefficients of each model.
 LM1_final<- data.frame('LM1'=rapply (full_lm1, mean)) %>% t()
 LM2_final<- data.frame('LM2'=rapply (full_lm2, mean)) %>% t()
 LM3_final<- data.frame('LM3'=rapply (full_lm3, mean)) %>% t()
-
+```
 
 ### 3.3.2. Evaluation criteria in LM_scores_train ----
-
+```{r}
 LM_scores_train<-data.frame(row.names = c("Axe1","Axe2","Axe3"))
 
 LM_scores_train$RMSE<-c(sqrt(mean(LM_MSE$MSE1)),
@@ -248,8 +247,9 @@ LM_scores_train$MAE <- c(mean(LM_MAE$MAE1),
 
 # 4. ELASTICNET ----
 
-``` {r}
+
 ## 4.1. Initialization out of loop ----
+``` {r}
 set.seed(732) #123, 456
 n <- matrix(ncol = 0, nrow = 3)
 scores <- data.frame(n)
@@ -264,11 +264,12 @@ df_hp2 <- data.frame(best_alpha = NA, best_lambda = NA)
 df_hp3 <- data.frame(best_alpha = NA, best_lambda = NA)
 
 B<-100
+```
 
 ## 4.2. ____Loop____ ----
-
+``` {r}
 for (i in 1:B){
-  print(paste0(i,"/100"))
+  # print(paste0(i,"/100"))
   
   ### 4.2.1. Initialization ----
   
@@ -345,13 +346,14 @@ for (i in 1:B){
   df_hp3[i,"best_lambda"]<-best_lambda3
   
 }
-
+```
 
 ## 4.3. ____End of loop____ ----
 
 
 ### 4.3.1. Calcul of the mean alpha and lambda ----
 
+``` {r}
 summary(df_hp1)
 final_alpha1 <- mean(df_hp1[,"best_alpha"])
 print(final_alpha1)
@@ -372,10 +374,10 @@ final_alpha3 <- mean(df_hp3[,"best_alpha"])
 print(final_alpha3)
 print(sd(df_hp3[,"best_alpha"]))
 final_lambda3 <- mean(df_hp3[,"best_lambda"])
-
+```
 
 #### 4.3.2. Return the best models ----
-
+``` {r}
 # Axe 1
 EN_lm1 <- cv.glmnet(as.matrix(train_fg[,5:ncol(train_fg)]),
                     train_fg[,"RDA1"],
@@ -393,10 +395,10 @@ EN_lm3 <- cv.glmnet(as.matrix(train_fg[,5:ncol(train_fg)]),
                     train_fg[,"RDA3"],
                     alpha = final_alpha3, nfolds = 10)
 final_coefs3 <- coef(EN_lm3, s = "lambda.min")
-
+```
 
 #### 4.3.3. Calculation of Y^ ----
-
+``` {r}
 ##### Y^  Axe 1
 EN_y1_est_train<- RDA_coordinates %>% 
   
@@ -446,10 +448,10 @@ EN_y3_est_train<- RDA_coordinates %>%
   
   #3. Select to have only RDA3, y3_est
   select(Row.names,RDA3,y_est)
-
+```
 
 #### 4.3.4. Evaluation criteria in EN_scores_train ----
-
+``` {r}
 EN_scores_train <- data.frame(row.names = c("Axe1","Axe2","Axe3"))
 
 EN_scores_train$RMSE <- c(sqrt(mean((EN_y1_est_train$RDA1 - EN_y1_est_train$y_est)^2)),
@@ -466,13 +468,13 @@ EN_scores_train$MAE <- c(mae(EN_y1_est_train$RDA1,EN_y1_est_train$y_est),
 
 
 # 5. FINAL EVALUATION ----
-```{r}
+
 ## 5.1 PROJECTION OF VALIDATION SET ON RDA ----
-
+```{r}
 fitted_values_proj <- data.frame(predict(RDA, newdata=test_final_fg, type="wa"))
-head(fitted_values_proj)
-head(test_final_fg)
-
+# head(fitted_values_proj)
+# head(test_final_fg)
+```
 
 ## 5.2. LINEAR MODEL ----
 
@@ -480,7 +482,7 @@ head(test_final_fg)
 ### 5.2.1. Calculation of Y^ eval ----
 # Computing the estimated values Y^ of final data (25% of whole dataset)
 
-
+```{r}
 #### Y^  Axe 1
 
 FINAL_lm1_y_predict<- test_final_env %>% 
@@ -537,10 +539,10 @@ FINAL_lm3_y_predict<- test_final_env %>%
 Ypredict_lm <- data.frame('Y_final_est1'=FINAL_lm1_y_predict$y_est, 
                           'Y_final_est2'=FINAL_lm2_y_predict$y_est,
                           'Y_final_est3'=FINAL_lm3_y_predict$y_est, row.names = row.names(FINAL_lm1_y_predict))
-
+```
 
 ### 5.2.2. Evaluation criteria in LM_scores_eval ----
-
+```{r}
 LM_scores_eval<-data.frame(row.names = c("Axe1","Axe2","Axe3"))
 
 LM_scores_eval$RMSE<-c(sqrt(mean((fitted_values_proj$RDA1 - Ypredict_lm$Y_final_est1)^2)),
@@ -550,13 +552,13 @@ LM_scores_eval$RMSE<-c(sqrt(mean((fitted_values_proj$RDA1 - Ypredict_lm$Y_final_
 LM_scores_eval$MAE <- c(mae(fitted_values_proj$RDA1, Ypredict_lm$Y_final_est1),
                         mae(fitted_values_proj$RDA2, Ypredict_lm$Y_final_est2),
                         mae(fitted_values_proj$RDA3, Ypredict_lm$Y_final_est3))
-
+```
 
 ## 5.3. ELASTICNET ----
 
 ### 5.3.1. Calculation of Y^ eval ----
 
-
+```{r}
 #### Y^  Axe 1
 EN_y1_est_eval<- test_final_env %>% 
   
@@ -610,9 +612,10 @@ EN_y3_est_eval<- test_final_env %>%
 EN_predict_eval <- data.frame('Y3_final_predict'=EN_y1_est_eval$y_est, 
                               'Y2_final_predict'=EN_y2_est_eval$y_est,
                               'Y3_final_predict'=EN_y3_est_eval$y_est, row.names = row.names(EN_y1_est_eval))
+```
 
 ### 5.3.2. Evaluation criteria in EN_scores_eval ----
-
+```{r}
 EN_scores_eval <- data.frame(row.names = c("Axe1","Axe2","Axe3"))
 
 EN_scores_eval$RMSE <- c(sqrt(mean((fitted_values_proj$RDA1 - EN_y1_est_eval$y_est)^2)),
@@ -622,12 +625,12 @@ EN_scores_eval$RMSE <- c(sqrt(mean((fitted_values_proj$RDA1 - EN_y1_est_eval$y_e
 EN_scores_eval$MAE <- c(mae(fitted_values_proj$RDA1,EN_y1_est_eval$y_est),
                         mae(fitted_values_proj$RDA2, EN_y2_est_eval$y_est),
                         mae(fitted_values_proj$RDA3, EN_y3_est_eval$y_est))
-
+```
 
 
 
 ## 5.4. PROJECTION OF REAL AND ESTIMATED VALUES ON PLOT ----
-
+```{r}
 plot(RDA, display = c("species", "reg"))# inertia on the axis by variable Y :  functional group
 plot(RDA, display = "wa")
 points(fitted_values_proj[,1:2], col = "red", pch = 19)
@@ -649,7 +652,7 @@ points(EN_predict_eval[, c(1,3)], col = "chartreuse3", pch = 19)
 
 # 6. INTERPRETATION ----
 
-"Interpretation:
+
 Linear model (train vs eval):
 axe 1 train<eval
 axe 2 train>eval
@@ -674,13 +677,15 @@ RDA3: Type of forest (pH, forest, ectomycorhizal)
 
 Models do not represent the best the outliers but have a mean prediction of the repartitions.  
 
-"
+```{r}
 LM_scores_train
 LM_scores_eval
 EN_scores_train
 EN_scores_eval
+```
 
-"> LM_scores_train
+
+> LM_scores_train
           RMSE       MAE
 Axe1 0.1956822 0.1543046
 Axe2 0.5471387 0.3405952
