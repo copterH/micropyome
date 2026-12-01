@@ -5,10 +5,15 @@ date: "`r Sys.Date()`"
 output:
   html_document:
     toc: TRUE
+bibliography: references.bib
   
 ---
 
-# 0. PREPARING WORKSPACE
+# 0. PREPARING WORKSPACE AND ANNOUNCMENT
+
+For the project, the packages tidyverse 2.0.0, vegan 2.7.2, Metrics 0.1.4, cv 2.0.6, ape 5.8.1, glmnet 4.1.10 were used. 
+The first seed was set at 123 for results reproductibility, then another seed at 732 was used for the elastic net (see below).
+There were no use of AI in this project.
 
 ``` {r}
 #| include: false
@@ -34,6 +39,20 @@ set.seed(123)
 
 
 # 1. DATA SET UP
+
+Fungi are key species of ecosystems, controlling nutrient cycles, water availability, modifying significantly the habitat for plants and other species and by so can be qualified as ecosystem engineers. They can form symbiosis with plant, such as ectomycorrhizal symbiosis with trees, are able to decay organic matter, like saprotophic fungi, or can be pathogenous for plant or animals. 
+
+However, spatial species distribution can vary greatly depending on soil properties, climate, biotope, etc. thus can be difficult to predict. 
+Can we forsee the structure of soil fungal communities using environmental data at the scale of ecological guild?
+To answer this challenge, we based our work on the article of @aouabedsoil2026, with GitHub repository of the article [here](https://github.com/Vincent-Therrien/micropyome), which focused more on the whole microbial communities at a species scale.
+Data were taken initially from the article of @averill_soil_2021. They consist of one table of environmental data per site and a table of the percentage of each fungal ecological guild for each site (Plant Pathogen, Animal Pathogen, Saprotroph, Wood Saprotroph, Ectomycorrhizal and Other). The environmental data are Percentage of carbon (pC), Soil ratio of carbon to nitrogen (cn), Net primary productivity (NPP), Mean annual precipitation (map), Mean annual temperature (mat), Soil pH (pH), Presence of forest vegetation (forest), Presence of conifers (conifer), Relative abundance of ectomycorrhizal trees (relEM).
+           
+For our project, we selected only Averill's data, and not NEON database data, as the later had repeated metabarcoding points on the same sites. This repeated measure implied supplementary analysis on potential link between values, as well as hypothesis that NEON and Averill databases had a sampling protocol similar enough to not impact the analysis of data if mixed together. Those reasons led us to consider only Averill data. 
+
+RDA, or Redundancy Analysis, is a multivariate statistical technique designed to explore the relationships between a set of response variables and explanatory variables, providing here insights into how environmental factors influence fungal guild distribution @souza_redundancy_2025. 
+The aim of the project is to predict RDA coordinates calculated from our dataset using first a linear model, then adding elastic net to it. Validation of the models was made using 25% of the dataset, and training was made using MonteCarlo method with a 2/3 vs 1/3 for estimation of parameters (learning) and cross validation.
+
+
 
 ``` {r}
 #| include: false
@@ -250,7 +269,7 @@ LM_scores_train$MAE <- c(mean(LM_MAE$MAE1),
 
 ## 4.1. Initialization out of loop
 ``` {r}
-set.seed(732) #123, 456
+set.seed(732)
 n <- matrix(ncol = 0, nrow = 3)
 scores <- data.frame(n)
 
