@@ -1,15 +1,12 @@
 ---
 title: "Machine Learning for Biology Project Predict-soil-microbiome_M2MODE"
-author: "Chloe_Bres-Monvoisin,Eli_Desnyder, Anaelle_Baron"
+author: "Chloe Bres-Monvoisin, Eli Desnyder, Anaelle Baron"
 date: "`r Sys.Date()`"
 output:
-  pdf_document:
-    toc: true
   html_document:
-
     toc: TRUE
 bibliography: references.bib
-
+---
 # 0. PREPARING WORKSPACE AND ANNOUNCMENT
 
 For the project, the packages tidyverse 2.0.0, vegan 2.7.2, Metrics 0.1.4, cv 2.0.6, ape 5.8.1, glmnet 4.1.10 were used. 
@@ -152,6 +149,11 @@ cols<-intersect(names(RDA_coordinates), names(env_observed)) # select all factor
 
 # 3. LINEAR MODEL
 
+The linear regression model take the form  
+$$f(X) =  \beta_0 +  \beta_{1}X_{1} + ... +  \beta_{p}X_{p}$$
+
+In other terms, we try to minimize :
+$$\sum_{i=1}^{n}{ \Big( {y_i - \beta_0 - \sum_{j=1}^{p}{\beta_{j}x_ij}}\Big) }^2$$
 
 ## 3.1. Initialization out of loop
 ```{r}
@@ -261,10 +263,9 @@ LM3_final<- data.frame('LM3'=rapply (full_lm3, mean)) %>% t()
 
 ### 3.3.2. Evaluation criteria in LM_scores_train
 
-To compare the different models and estimate their ability to predict the coordinate, evaluation scores of RMSE and MAE where estimated. 
+To compare the different models and estimate their ability to predict the coordinate, evaluation scores of RMSE and MAE where estimated following the formulas: 
 
 $$RMSE = \sqrt{\frac{1}{n}\sum{({y_i - \hat{y}_i})^2}}$$
-
 
 
 $$MAE = \frac{1}{n} \sum |y_i-\hat{y}_i|$$
@@ -289,6 +290,11 @@ LM_scores_train
 
 # 4. ELASTICNET
 
+The Elastic Net is a shrinkage method of coefficients consisting of combining both Ridge and Lasso regression that minimize  
+
+$$ \sum_{i=1}^{n}{ \Big( {y_i - \beta_0 - \sum_{j=1}^{p}{\beta_{j}x_{ij}}}\Big) }^2 +   \lambda \sum_{j=1}^{p}{(1- \alpha) { \beta_j^2} + \alpha \begin{vmatrix}\beta_j\end{vmatrix}    } $$
+
+with $\lambda$ the tuning parameter controls the strength of the penalty and $\alpha$ the percentage of Lasso regression compared to Ridge.
 
 ## 4.1. Initialization out of loop
 
