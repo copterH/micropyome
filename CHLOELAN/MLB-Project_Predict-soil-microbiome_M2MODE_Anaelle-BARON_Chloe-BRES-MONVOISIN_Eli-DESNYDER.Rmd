@@ -702,11 +702,11 @@ legend(x="bottomleft", legend=c("Observed", "Predicted values with LM","Predicte
 
 # 6. INTERPRETATION
 
-
+Considering only the Linear model, the scores are higher for the train of axis 2 and 3, meaning there is an overfitting. For the first axis, the score of the evaluation is better
 Linear model (train vs eval):
-axe 1 train<eval
-axe 2 train>eval
-axe 3 train >eval 
+axe 1 train < eval
+axe 2 train > eval
+axe 3 train > eval 
 
 Elastic net (train vs eval): 
 
