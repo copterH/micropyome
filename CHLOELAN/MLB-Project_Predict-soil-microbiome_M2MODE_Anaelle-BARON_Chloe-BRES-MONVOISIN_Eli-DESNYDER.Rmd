@@ -232,7 +232,7 @@ for (i in 1:B){
 ```
 
 ## 3.3. ____End of loop____
-```{r}
+```{r, echo=FALSE}
 colnames(full_lm1) <- c("Intercept", "pC", "cn", "pH", "NPP", "map", "mat", "forest", "conifer",
                         "relEM", "P", "K", "Ca", "Mg")
 colnames(full_lm2) <- c("Intercept", "pC", "cn", "pH", "NPP", "map", "mat", "forest", "conifer",
@@ -255,7 +255,11 @@ LM3_final<- data.frame('LM3'=rapply (full_lm3, mean)) %>% t()
 ```
 
 ### 3.3.2. Evaluation criteria in LM_scores_train
-```{r}
+
+To compare the different models and estimate their ability to predict the coordinate, evaluation scores of RMSE and MAE where estimated. 
+
+
+```{r, echo=FALSE}
 LM_scores_train<-data.frame(row.names = c("Axe1","Axe2","Axe3"))
 
 LM_scores_train$RMSE<-c(sqrt(mean(LM_MSE$MSE1)),
@@ -265,6 +269,7 @@ LM_scores_train$RMSE<-c(sqrt(mean(LM_MSE$MSE1)),
 LM_scores_train$MAE <- c(mean(LM_MAE$MAE1),
                          mean(LM_MAE$MAE2),
                          mean(LM_MAE$MAE3))
+LM_scores_train
 ```
 
 
@@ -476,7 +481,9 @@ EN_y3_est_train<- RDA_coordinates %>%
 ```
 
 #### 4.3.4. Evaluation criteria in EN_scores_train
-``` {r}
+
+Same as for the linear model, scores of MAE and RMSE where calculated as evaluation critera.
+``` {r, echo=FALSE}
 EN_scores_train <- data.frame(row.names = c("Axe1","Axe2","Axe3"))
 
 EN_scores_train$RMSE <- c(sqrt(mean((EN_y1_est_train$RDA1 - EN_y1_est_train$y_est)^2)),
@@ -487,6 +494,7 @@ EN_scores_train$RMSE <- c(sqrt(mean((EN_y1_est_train$RDA1 - EN_y1_est_train$y_es
 EN_scores_train$MAE <- c(mae(EN_y1_est_train$RDA1,EN_y1_est_train$y_est),
                         mae(EN_y2_est_train$RDA2, EN_y2_est_train$y_est),
                         mae(EN_y3_est_train$RDA3, EN_y3_est_train$y_est))
+EN_scores_train
 ```
 
 
@@ -658,28 +666,38 @@ EN_scores_eval$MAE <- c(mae(fitted_values_proj$RDA1,EN_y1_est_eval$y_est),
 
 
 ## 5.4. PROJECTION OF REAL AND ESTIMATED VALUES ON PLOT
-```{r,fig.show="hold", out.width="50%"}
+
+```{r,echo=FALSE, fig.show="hold", out.width="50%"}
+
 plot(RDA, display = c("species", "reg"))# inertia on the axis by variable Y :  functional group
 plot(RDA, display = "wa")
 points(fitted_values_proj[,1:2], col = "red", pch = 19)
 points(Ypredict_lm[, 1:2], col = "blue", pch = 19)  
-points(EN_predict_eval[, 1:2], col = "chartreuse3", pch = 19)  
+points(EN_predict_eval[, 1:2], col = "chartreuse3", pch = 19)
+legend(x="bottomleft", legend=c("Observed", "Predicted values with LM","Predicted values with LM", "Trainin set data" ), col=c("red", "blue","chartreuse3","black"),pch=c(19,19,19,1))
 ```
 
-```{r,fig.show="hold", out.width="50%"}
+
+```{r,echo=FALSE, fig.show="hold", out.width="50%"}
 plot(RDA, choices = c(2,3), display = c("species", "reg"))# inertia on the axis by variable Y :  functional group
 plot(RDA, choices = c(2,3), display = "wa")
 points(fitted_values_proj[,2:3], col = "red", pch = 19)
 points(Ypredict_lm[, 2:3], col = "blue", pch = 19)  
 points(EN_predict_eval[, 2:3], col = "chartreuse3", pch = 19)
+legend(x="bottomleft", legend=c("Observed", "Predicted values with LM","Predicted values with LM", "Trainin set data" ), col=c("red", "blue","chartreuse3","black"),pch=c(19,19,19,1))
 ```
 
-```{r,fig.show="hold", out.width="50%"}
+
+
+```{r,echo=FALSE, fig.show="hold", out.width="50%"}
+
 plot(RDA, choices = c(1,3), display = c("species", "reg"))
 plot(RDA, choices = c(1,3), display = "wa")
 points(fitted_values_proj[,c(1,3)], col = "red", pch = 19)
 points(Ypredict_lm[, c(1,3)], col = "blue", pch = 19)  
 points(EN_predict_eval[, c(1,3)], col = "chartreuse3", pch = 19)
+legend(x="bottomleft", legend=c("Observed", "Predicted values with LM","Predicted values with LM", "Trainin set data" ), col=c("red", "blue","chartreuse3","black"),pch=c(19,19,19,1)) 
+
 ```
 
 # 6. INTERPRETATION
