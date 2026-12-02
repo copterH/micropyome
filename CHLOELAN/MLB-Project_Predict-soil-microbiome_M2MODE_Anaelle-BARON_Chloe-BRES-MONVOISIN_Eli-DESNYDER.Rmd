@@ -3,9 +3,10 @@ title: "Machine Learning for Biology Project Predict-soil-microbiome_M2MODE"
 author: "Chloe_Bres-Monvoisin,Eli_Desnyder, Anaelle_Baron"
 date: "`r Sys.Date()`"
 output:
+  pdf_document:
+    toc: true
   html_document:
-    toc: TRUE
-  
+    toc: true
 ---
 
 # 0. PREPARING WORKSPACE
