@@ -1,19 +1,17 @@
 ---
 title: "Machine Learning for Biology Project Predict-soil-microbiome_M2MODE"
-author: "Chloe_Bres-Monvoisin,Eli_Desnyder, Anaelle_Baron"
+author: "Chloe Bres-Monvoisin, Eli Desnyder, Anaelle Baron"
 date: "`r Sys.Date()`"
 output:
   html_document:
     toc: TRUE
 bibliography: references.bib
-  
 ---
-
 # 0. PREPARING WORKSPACE AND ANNOUNCMENT
 
 For the project, the packages tidyverse 2.0.0, vegan 2.7.2, Metrics 0.1.4, cv 2.0.6, ape 5.8.1, glmnet 4.1.10 were used. 
 The first seed was set at 123 for results reproductibility, then another seed at 732 was used for the elastic net (see below).
-There were no use of AI in this project.
+There were no use of AI in this project. 
 
 ``` {r}
 #| include: false
@@ -47,7 +45,7 @@ Can we forsee the structure of soil fungal communities using environmental data 
 To answer this challenge, we based our work on the article of @aouabedsoil2026, with GitHub repository of the article [here](https://github.com/Vincent-Therrien/micropyome), which focused more on the whole microbial communities at a species scale.
 Data were taken initially from the article of @averill_soil_2021. They consist of one table of environmental data per site and a table of the percentage of each fungal ecological guild for each site (Plant Pathogen, Animal Pathogen, Saprotroph, Wood Saprotroph, Ectomycorrhizal and Other). The environmental data are Percentage of carbon (pC), Soil ratio of carbon to nitrogen (cn), Net primary productivity (NPP), Mean annual precipitation (map), Mean annual temperature (mat), Soil pH (pH), Presence of forest vegetation (forest), Presence of conifers (conifer), Relative abundance of ectomycorrhizal trees (relEM), Phosphorus concentration (P), Potassium concentration (K), Calcium concentration (Ca) and Magnesium concentration (Mg).
            
-For our project, we selected only Averill's data, and not NEON database data, as the later had repeated metabarcoding points on the same sites. This repeated measure implied supplementary analysis on potential link between values, as well as hypothesis that NEON and Averill databases had a sampling protocol similar enough to not impact the analysis of data if mixed together. Those reasons led us to consider only Averill data. We also decided to focus on fungal guild and not families/species of fungi to determine if the environment can help to predict dominant guild in the ecosystem. 
+For our project, we selected only Averill's data, and not NEON database data, as the latter had repeated metabarcoding points on the same sites. This repeated measure implied supplementary analysis on potential link between values, as well as hypothesis that NEON and Averill databases had a sampling protocol similar enough to not impact the analysis of data if mixed together. Those reasons led us to consider only Averill data. We also decided to focus on fungal guild and not families/species of fungi to determine if the environment can help to predict dominant guild in the ecosystem. 
 
 RDA, or Redundancy Analysis, is a multivariate statistical technique designed to explore the relationships between a set of response variables and explanatory variables, providing here insights into how environmental factors influence fungal guild distribution @souza_redundancy_2025. 
 The aim of the project is to predict RDA coordinates calculated from our dataset using first a linear model, then adding elastic net to it. Validation of the models was made using 25% of the dataset, and training was made using MonteCarlo method with a 2/3 vs 1/3 for estimation of parameters (learning) and cross validation.
@@ -151,6 +149,11 @@ cols<-intersect(names(RDA_coordinates), names(env_observed)) # select all factor
 
 # 3. LINEAR MODEL
 
+The linear regression model take the form  
+$$f(X) =  \beta_0 +  \beta_{1}X_{1} + ... +  \beta_{p}X_{p}$$
+
+In other terms, we try to minimize :
+$$\sum_{i=1}^{n}{ \Big( {y_i - \beta_0 - \sum_{j=1}^{p}{\beta_{j}x_ij}}\Big) }^2$$
 
 ## 3.1. Initialization out of loop
 
@@ -263,10 +266,9 @@ LM3_final<- data.frame('LM3'=rapply (full_lm3, mean)) %>% t()
 
 ### 3.3.2. Evaluation criteria in LM_scores_train
 
-To compare the different models and estimate their ability to predict the coordinate, evaluation scores of RMSE and MAE where estimated. 
+To compare the different models and estimate their ability to predict the coordinate, evaluation scores of RMSE and MAE where estimated following the formulas: 
 
 $$RMSE = \sqrt{\frac{1}{n}\sum{({y_i - \hat{y}_i})^2}}$$
-
 
 
 $$MAE = \frac{1}{n} \sum |y_i-\hat{y}_i|$$
@@ -291,8 +293,11 @@ LM_scores_train
 
 # 4. ELASTICNET
 
-ElasticNet is a regression method combining Lasso and Ridge penalty.
+The Elastic Net is a shrinkage method of coefficients consisting of combining both Ridge and Lasso regression that minimize  
 
+$$ \sum_{i=1}^{n}{ \Big( {y_i - \beta_0 - \sum_{j=1}^{p}{\beta_{j}x_{ij}}}\Big) }^2 +   \lambda \sum_{j=1}^{p}{(1- \alpha) { \beta_j^2} + \alpha \begin{vmatrix}\beta_j\end{vmatrix}    } $$
+
+with $\lambda$ the tuning parameter controls the strength of the penalty and $\alpha$ the percentage of Lasso regression compared to Ridge.
 
 ## 4.1. Initialization out of loop
 
@@ -502,7 +507,7 @@ EN_y3_est_train<- RDA_coordinates %>%
 
 #### 4.3.4. Evaluation criteria in EN_scores_train
 
-Same as for the linear model, scores of MAE and RMSE where calculated as evaluation critera.
+Same as for the linear model, scores of MAE and RMSE were calculated as evaluation critera.
 ``` {r, echo=FALSE}
 EN_scores_train <- data.frame(row.names = c("Axe1","Axe2","Axe3"))
 
@@ -694,7 +699,7 @@ plot(RDA, display = "wa")
 points(fitted_values_proj[,1:2], col = "red", pch = 19)
 points(Ypredict_lm[, 1:2], col = "blue", pch = 19)  
 points(EN_predict_eval[, 1:2], col = "chartreuse3", pch = 19)
-legend(x="bottomleft", legend=c("Observed", "Predicted values with LM","Predicted values with LM", "Trainin set data" ), col=c("red", "blue","chartreuse3","black"),pch=c(19,19,19,1))
+legend(x="bottomleft", legend=c("Observed(Final evaluation data)", "Predicted values with LM","Predicted values with EN", "Training set data" ), col=c("red", "blue","chartreuse3","black"),pch=c(19,19,19,1))
 ```
 
 
@@ -704,7 +709,7 @@ plot(RDA, choices = c(2,3), display = "wa")
 points(fitted_values_proj[,2:3], col = "red", pch = 19)
 points(Ypredict_lm[, 2:3], col = "blue", pch = 19)  
 points(EN_predict_eval[, 2:3], col = "chartreuse3", pch = 19)
-legend(x="bottomleft", legend=c("Observed", "Predicted values with LM","Predicted values with LM", "Trainin set data" ), col=c("red", "blue","chartreuse3","black"),pch=c(19,19,19,1))
+legend(x="bottomleft", legend=c("Observed(Final evaluation data)", "Predicted values with LM","Predicted values with EN", "Training set data" ), col=c("red", "blue","chartreuse3","black"),pch=c(19,19,19,1))
 ```
 
 
@@ -716,7 +721,7 @@ plot(RDA, choices = c(1,3), display = "wa")
 points(fitted_values_proj[,c(1,3)], col = "red", pch = 19)
 points(Ypredict_lm[, c(1,3)], col = "blue", pch = 19)  
 points(EN_predict_eval[, c(1,3)], col = "chartreuse3", pch = 19)
-legend(x="bottomleft", legend=c("Observed", "Predicted values with LM","Predicted values with LM", "Trainin set data" ), col=c("red", "blue","chartreuse3","black"),pch=c(19,19,19,1)) 
+legend(x="bottomleft", legend=c("Observed (Final evaluation data)", "Predicted values with LM","Predicted values with EN", "Training set data" ), col=c("red", "blue","chartreuse3","black"),pch=c(19,19,19,1)) 
 
 ```
 
