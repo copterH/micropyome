@@ -709,6 +709,7 @@ RDA3: Type of forest (pH, forest, ectomycorhizal)
 
 Models do not represent the best the outliers but have a mean prediction of the repartitions.
 
+
 _LINEAR MODEL_
 ```{r}
 print(paste0("Train scores of the LM : ",LM_scores_train))
@@ -740,5 +741,5 @@ print(paste0("Evaluation scores of the EN : ",EN_scores_eval))
 
 Regarding these results, we can say that the best model between simple Linear Model with MonteCarlo (LM) and Linear Model with MonteCarlo with an ElasticNet penalisation (EN) might be the EN. In fact, in each axis the score is better for EN.
 
-However both models have overfitting for the second and the third axis. So we can ???
+However both models have overfitting for the second and the third axis. So we can admit that our models have some limits.
 
