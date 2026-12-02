@@ -716,5 +716,5 @@ print(paste0("Train scores of the EN : ",EN_scores_train))
 print(paste0("Evaluation scores of the EN : ",EN_scores_eval))
 ```
 
-Regarding these results, we can say that the best model between simple Linear Model with MonteCarlo (LM) and Linear Model with MonteCarlo with an ElasticNet penalisation (EN) might be the EN. 
+Regarding these results, we can say that the best model between simple Linear Model with MonteCarlo (LM) and Linear Model with MonteCarlo with an ElasticNet penalisation (EN) might be the EN. In fact, in each axis the score is better for EN.
 
