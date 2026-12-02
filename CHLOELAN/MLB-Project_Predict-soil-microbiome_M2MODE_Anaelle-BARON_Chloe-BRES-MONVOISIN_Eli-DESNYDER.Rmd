@@ -149,7 +149,10 @@ cols<-intersect(names(RDA_coordinates), names(env_observed)) # select all factor
 
 
 ## 3.1. Initialization out of loop
+
+There will be 100 iterations for the MonteCarlo loop.
 ```{r}
+#| echo = FALSE
 B <- 100 # Number of iterations for the loop
 
 # Empty dataframe for saving all the LM inside the loop
@@ -284,12 +287,15 @@ LM_scores_train
 
 # 4. ELASTICNET
 
+ElasticNet is a regression method combining Lasso and Ridge penalty.
+
 
 ## 4.1. Initialization out of loop
 
-
-The seed was here set at 732.
+The seed was here set at 732 and there will be 100 iterations for the MonteCarlo loop.
 ``` {r}
+#| echo = FALSE
+
 set.seed(732)
 n <- matrix(ncol = 0, nrow = 3)
 scores <- data.frame(n)
@@ -722,8 +728,12 @@ Models do not represent the best the outliers but have a mean prediction of the 
 
 _LINEAR MODEL_
 ```{r}
-print(paste0("Train scores of the LM : ",LM_scores_train))
-print(paste0("Evaluation scores of the LM : ",LM_scores_eval))
+#| echo = FALSE
+
+cat("\nTrain scores of the LM :")
+print(LM_scores_train)
+cat("Evaluation scores of the LM :")
+print(LM_scores_eval)
 ```
 
 First we consider only the Linear model.
@@ -734,8 +744,12 @@ It means that there is no overfitting for the first axis but for the second and 
 
 _ELASTICNET_
 ```{r}
-print(paste0("Train scores of the EN : ",EN_scores_train))
-print(paste0("Evaluation scores of the EN : ",EN_scores_eval))
+#| echo = FALSE
+
+cat("\nTrain scores of the EN :")
+print(EN_scores_train)
+cat("Evaluation scores of the EN :")
+print(EN_scores_eval)
 ```
 
 Considering the ElasticNet model, we can have the same conclusions as we had for LM.
@@ -743,13 +757,22 @@ Considering the ElasticNet model, we can have the same conclusions as we had for
 
 _BOTH MODELS_
 ```{r}
-print(paste0("Train scores of the LM : ",LM_scores_train))
-print(paste0("Evaluation scores of the LM : ",LM_scores_eval))
-print(paste0("Train scores of the EN : ",EN_scores_train))
-print(paste0("Evaluation scores of the EN : ",EN_scores_eval))
+#| echo = FALSE
+
+cat("\nLINEAR MODEL")
+cat("\nTrain scores of the LM :")
+print(LM_scores_train)
+cat("Evaluation scores of the LM :")
+print(LM_scores_eval)
+cat("\nELASTICNET")
+cat("\nTrain scores of the EN :")
+print(EN_scores_train)
+cat("Evaluation scores of the EN :")
+print(EN_scores_eval)
 ```
 
 Regarding these results, we can say that the best model between simple Linear Model with MonteCarlo (LM) and Linear Model with MonteCarlo with an ElasticNet penalisation (EN) might be the EN. In fact, in each axis the score is better for EN.
 
 However both models have overfitting for the second and the third axis. So we can admit that our models have some limits.
 
+# 7. BIBLIOGRAPHY
