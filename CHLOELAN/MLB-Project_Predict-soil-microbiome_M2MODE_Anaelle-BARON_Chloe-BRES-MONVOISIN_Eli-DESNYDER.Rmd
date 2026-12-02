@@ -113,7 +113,7 @@ RDA_coordinates<-scores(RDA, display = "sites", choices = 1:3, scaling = 2)
 ```
 
 Visualisation of Axis 1 and 2:
-```{r, fig.show="hold", out.width="50%"}
+```{r, echo=FALSE, fig.show="hold", out.width="50%"}
 ### Visualisation of the RDA ----
 # scores(RDA, display = "sites", choices = 1:3, scaling = "sp") # find same result as the previous line : score on the sample axis : 
 # scores(RDA, display = "species", choices = 1:3, scaling = 3) # inertia on the axis by variable Y : functionnal group 
@@ -124,7 +124,7 @@ RDA1 represents ectomycorrhizal rate, with saprotrophs on negative values, so fu
 RDA2 however reprensents more the chemical properties of the soil and the climate, in negative values are located sites with high high precipitation, high c/N (humus accumulation) and high Ca, P, Mg. 
 
 Visualisation of Axis 2 and 3:
-```{r, fig.show="hold", out.width="50%"}
+```{r, echo=FALSE, fig.show="hold", out.width="50%"}
 plot(RDA, choices = c(2,3), display = c("species", "reg"))
 plot(RDA, choices = c(2,3), display = "wa")
 ```
@@ -258,6 +258,13 @@ LM3_final<- data.frame('LM3'=rapply (full_lm3, mean)) %>% t()
 
 To compare the different models and estimate their ability to predict the coordinate, evaluation scores of RMSE and MAE where estimated. 
 
+$$RMSE = \sqrt{\frac{1}{n}\sum{({y_i - \hat{y}_i})^2}}$$
+
+
+
+$$MAE = \frac{1}{n} \sum |y_i-\hat{y}_i|$$
+
+
 
 ```{r, echo=FALSE}
 LM_scores_train<-data.frame(row.names = c("Axe1","Axe2","Axe3"))
@@ -279,6 +286,9 @@ LM_scores_train
 
 
 ## 4.1. Initialization out of loop
+
+
+The seed was here set at 732.
 ``` {r}
 set.seed(732)
 n <- matrix(ncol = 0, nrow = 3)
