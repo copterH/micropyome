@@ -131,7 +131,8 @@ plot(RDA, choices = c(2,3), display = "wa")
 RDA 3 is similar to RDA1 for the ectomycorrhizal representation, but coupled with the type of environment with the pH, forest vegetation and presence of conifers.
 
 
-## 2.2. Merging with environemental variables
+## 2.2. Merging with environmental variables
+In order to constructs the models, we merged the data coordinates with the environmental variables.
 ```{r}
 RDA_coordinates<-data.frame(merge(RDA_coordinates,env_observed,by=0))%>% as.data.frame()
 
@@ -691,7 +692,7 @@ axe 3 train >eval
 
 Elastic net (train vs eval): 
 
-axe 1 train<eval mais pas beaucoup
+axe 1 train<eval but not much
 axe 2 train>eval
 axe 3 train>eval
 
@@ -706,11 +707,14 @@ RDA1: ectomycorrhizal rate (saprotrophs one side(-), ectomycorrhizal on the othe
 RDA2: Chemical properties (one side high precipitation, high c/N (humus accumulation) and high Ca, P, Mg)
 RDA3: Type of forest (pH, forest, ectomycorhizal)
 
-Models do not represent the best the outliers but have a mean prediction of the repartitions.  
+Models do not represent the best the outliers but have a mean prediction of the repartitions.
 
 ```{r}
-LM_scores_train
-LM_scores_eval
-EN_scores_train
-EN_scores_eval
+print(paste0("Train scores of the LM : ",LM_scores_train))
+print(paste0("Evaluation scores of the LM : ",LM_scores_eval))
+print(paste0("Train scores of the EN : ",EN_scores_train))
+print(paste0("Evaluation scores of the EN : ",EN_scores_eval))
 ```
+
+Regarding these results, we can say that the best model between simple Linear Model with MonteCarlo (LM) and Linear Model with MonteCarlo with an ElasticNet penalisation (EN) might be the EN. 
+
