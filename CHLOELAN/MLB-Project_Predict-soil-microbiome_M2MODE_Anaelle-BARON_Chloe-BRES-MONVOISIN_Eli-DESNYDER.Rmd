@@ -11,7 +11,7 @@ bibliography: references.bib
 
 For the project, the packages tidyverse 2.0.0, vegan 2.7.2, Metrics 0.1.4, cv 2.0.6, ape 5.8.1, glmnet 4.1.10 were used. 
 The first seed was set at 123 for results reproductibility, then another seed at 732 was used for the elastic net (see below).
-There were no use of AI in this project.
+There were no use of AI in this project. 
 
 ``` {r}
 #| include: false
