@@ -113,6 +113,9 @@ RDA_coordinates<-scores(RDA, display = "sites", choices = 1:3, scaling = 2)
 ```
 
 Visualisation of Axis 1 and 2:
+RDA1 represents ectomycorrhizal rate, with saprotrophs on negative values, so fungi not doing symbiosis, and  ectomycorrhizal on the positive side, linked with Relative abundance of ectomycorrhizal trees relEM, as they are found only in association with trees capable of mycorrhizal symbiosis.
+RDA2 however reprensents more the chemical properties of the soil and the climate, in negative values are located sites with high high precipitation, high c/N (humus accumulation) and high Ca, P, Mg. 
+
 ```{r, echo=FALSE, fig.show="hold", out.width="50%"}
 ### Visualisation of the RDA ----
 # scores(RDA, display = "sites", choices = 1:3, scaling = "sp") # find same result as the previous line : score on the sample axis : 
@@ -120,15 +123,16 @@ Visualisation of Axis 1 and 2:
 plot(RDA, display = c("reg", "sp")) # biplot
 plot(RDA, display = "wa") # points
 ```
-RDA1 represents ectomycorrhizal rate, with saprotrophs on negative values, so fungi not doing symbiosis, and  ectomycorrhizal on the positive side, linked with Relative abundance of ectomycorrhizal trees relEM, as they are found only in association with trees capable of mycorrhizal symbiosis.
-RDA2 however reprensents more the chemical properties of the soil and the climate, in negative values are located sites with high high precipitation, high c/N (humus accumulation) and high Ca, P, Mg. 
+
 
 Visualisation of Axis 2 and 3:
+RDA 3 is similar to RDA1 for the ectomycorrhizal representation, but coupled with the type of environment with the pH, forest vegetation and presence of conifers.
+
 ```{r, echo=FALSE, fig.show="hold", out.width="50%"}
 plot(RDA, choices = c(2,3), display = c("species", "reg"))
 plot(RDA, choices = c(2,3), display = "wa")
 ```
-RDA 3 is similar to RDA1 for the ectomycorrhizal representation, but coupled with the type of environment with the pH, forest vegetation and presence of conifers.
+
 
 
 ## 2.2. Merging with environmental variables
