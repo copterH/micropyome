@@ -716,24 +716,6 @@ legend(x="bottomleft", legend=c("Observed", "Predicted values with LM","Predicte
 
 # 6. INTERPRETATION
 
-
-Linear model (train vs eval):
-axe 1 train<eval
-axe 2 train>eval
-axe 3 train >eval 
-
-Elastic net (train vs eval): 
-
-axe 1 train<eval but not much
-axe 2 train>eval
-axe 3 train>eval
-
-Best model between the two:
-(based on RMSE and MAE scores)
-axe 1 LM>EN but not much
-axe 2 LM>EN
-axe 3 LM>EN but not much
-
 Biological interpretation:
 RDA1: ectomycorrhizal rate (saprotrophs one side(-), ectomycorrhizal on the other (+), linked with relEM)
 RDA2: Chemical properties (one side high precipitation, high c/N (humus accumulation) and high Ca, P, Mg)
@@ -741,6 +723,29 @@ RDA3: Type of forest (pH, forest, ectomycorhizal)
 
 Models do not represent the best the outliers but have a mean prediction of the repartitions.
 
+
+_LINEAR MODEL_
+```{r}
+print(paste0("Train scores of the LM : ",LM_scores_train))
+print(paste0("Evaluation scores of the LM : ",LM_scores_eval))
+```
+
+First we consider only the Linear model.
+We compare the scores between the train and the evaluation set, in order to detect if there is overfitting.
+For the first axis, the score of the evaluation is better. The scores are higher for the train of axis 2 and 3.
+It means that there is no overfitting for the first axis but for the second and the third one.
+
+
+_ELASTICNET_
+```{r}
+print(paste0("Train scores of the EN : ",EN_scores_train))
+print(paste0("Evaluation scores of the EN : ",EN_scores_eval))
+```
+
+Considering the ElasticNet model, we can have the same conclusions as we had for LM.
+
+
+_BOTH MODELS_
 ```{r}
 print(paste0("Train scores of the LM : ",LM_scores_train))
 print(paste0("Evaluation scores of the LM : ",LM_scores_eval))
@@ -748,5 +753,7 @@ print(paste0("Train scores of the EN : ",EN_scores_train))
 print(paste0("Evaluation scores of the EN : ",EN_scores_eval))
 ```
 
-Regarding these results, we can say that the best model between simple Linear Model with MonteCarlo (LM) and Linear Model with MonteCarlo with an ElasticNet penalisation (EN) might be the EN. 
+Regarding these results, we can say that the best model between simple Linear Model with MonteCarlo (LM) and Linear Model with MonteCarlo with an ElasticNet penalisation (EN) might be the EN. In fact, in each axis the score is better for EN.
+
+However both models have overfitting for the second and the third axis. So we can admit that our models have some limits.
 
