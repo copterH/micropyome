@@ -118,8 +118,11 @@ RDA2 however reprensents more the chemical properties of the soil and the climat
 ### Visualisation of the RDA ----
 # scores(RDA, display = "sites", choices = 1:3, scaling = "sp") # find same result as the previous line : score on the sample axis : 
 # scores(RDA, display = "species", choices = 1:3, scaling = 3) # inertia on the axis by variable Y : functionnal group 
-plot(RDA, display = c("reg", "sp")) # biplot
-plot(RDA, display = "wa") # points
+perc <- round(100*(summary(RDA)$cont$importance[2, 1:3]), 2)
+plot(RDA, display = c("reg", "sp"), xlab = paste0("RDA1 (", perc[1], "%)"), 
+     ylab = paste0("RDA2 (", perc[2], "%)") ) # biplot
+plot(RDA, display = "wa", xlab = paste0("RDA1 (", perc[1], "%)"), 
+     ylab = paste0("RDA2 (", perc[2], "%)")) # points
 ```
 
 
@@ -127,8 +130,10 @@ Visualisation of Axis 2 and 3:
 RDA 3 is similar to RDA1 for the ectomycorrhizal representation, but coupled with the type of environment with the pH, forest vegetation and presence of conifers.
 
 ```{r, echo=FALSE, fig.show="hold", out.width="50%"}
-plot(RDA, choices = c(2,3), display = c("species", "reg"))
-plot(RDA, choices = c(2,3), display = "wa")
+plot(RDA, choices = c(2,3), display = c("species", "reg"), xlab = paste0("RDA2 (", perc[2], "%)"), 
+     ylab = paste0("RDA3 (", perc[3], "%)"))
+plot(RDA, choices = c(2,3), display = "wa", xlab = paste0("RDA2 (", perc[2], "%)"), 
+     ylab = paste0("RDA3 (", perc[3], "%)"))
 ```
 
 
@@ -266,7 +271,7 @@ LM3_final<- data.frame('LM3'=rapply (full_lm3, mean)) %>% t()
 
 ### 3.3.2. Evaluation criteria in LM_scores_train
 
-To compare the different models and estimate their ability to predict the coordinate, evaluation scores of RMSE and MAE where estimated following the formulas: 
+To compare the different models and estimate their ability to predict the coordinate, evaluation scores of RMSE (which represents the square root of the variance of the residuals) and MAE (average absolute difference between a model's predicted values and the actual values) where estimated following the formulas: 
 
 $$RMSE = \sqrt{\frac{1}{n}\sum{({y_i - \hat{y}_i})^2}}$$
 
@@ -295,7 +300,7 @@ LM_scores_train
 
 The Elastic Net is a shrinkage method of coefficients consisting of combining both Ridge and Lasso regression that minimize  
 
-$$ \sum_{i=1}^{n}{ \Big( {y_i - \beta_0 - \sum_{j=1}^{p}{\beta_{j}x_{ij}}}\Big) }^2 +   \lambda \sum_{j=1}^{p}{(1- \alpha) { \beta_j^2} + \alpha \begin{vmatrix}\beta_j\end{vmatrix}    } $$
+$$ \sum_{i=1}^{n}{ \Big( {y_i - \beta_0 - \sum_{j=1}^{p}{\beta_{j}x_{ij}}}\Big) }^2 +    \lambda \sum_{j=1}^{p}{(1- \alpha) { \beta_j^2}  + \alpha \begin{vmatrix}\beta_j\end{vmatrix}    } $$
 
 with $\lambda$ the tuning parameter controls the strength of the penalty and $\alpha$ the percentage of Lasso regression compared to Ridge.
 
@@ -528,6 +533,8 @@ EN_scores_train
 # 5. FINAL EVALUATION
 
 ## 5.1 PROJECTION OF VALIDATION SET ON RDA
+Data preserved for the Validation of the models where not used in the RDA, so they don't have their coordinates in the RDA. Thus, the first step is to project those values in the RDA dimensions, and then compare them to the values predicted with each model.
+
 ```{r}
 fitted_values_proj <- data.frame(predict(RDA, newdata=test_final_fg, type="wa"))
 # head(fitted_values_proj)
@@ -727,13 +734,6 @@ legend(x="bottomleft", legend=c("Observed (Final evaluation data)", "Predicted v
 
 # 6. INTERPRETATION
 
-Biological interpretation:
-RDA1: ectomycorrhizal rate (saprotrophs one side(-), ectomycorrhizal on the other (+), linked with relEM)
-RDA2: Chemical properties (one side high precipitation, high c/N (humus accumulation) and high Ca, P, Mg)
-RDA3: Type of forest (pH, forest, ectomycorhizal)
-
-Models do not represent the best the outliers but have a mean prediction of the repartitions.
-
 
 _LINEAR MODEL_
 ```{r}
@@ -747,8 +747,7 @@ print(LM_scores_eval)
 
 First we consider only the Linear model.
 We compare the scores between the train and the evaluation set, in order to detect if there is overfitting.
-For the first axis, the score of the evaluation is better. The scores are higher for the train of axis 2 and 3.
-It means that there is no overfitting for the first axis but for the second and the third one.
+For the first axis, the score of the evaluation is higher than the train score, meaning there is overfitting for the first axis. The scores are higher for the train of axis 2 and 3, therefore, there is no overfitting for second and the third axis.
 
 
 _ELASTICNET_
@@ -764,7 +763,7 @@ print(EN_scores_eval)
 Considering the ElasticNet model, we can have the same conclusions as we had for LM.
 
 
-_BOTH MODELS_
+_BOTH MODELS - Who is the best ?_
 ```{r}
 #| echo = FALSE
 
@@ -782,6 +781,9 @@ print(EN_scores_eval)
 
 Regarding these results, we can say that the best model between simple Linear Model with MonteCarlo (LM) and Linear Model with MonteCarlo with an ElasticNet penalisation (EN) might be the EN. In fact, in each axis the score is better for EN.
 
-However both models have overfitting for the second and the third axis. So we can admit that our models have some limits.
+All models seems to predict with a greater accuracy the first axis, representing the ecological role of the fungi, which was the purpose of the RDA at first. Secondary interpretations are subtle, and so more difficults to predict by both RDA and linear models. Looking at the plots of the RDA, models do not represent the best the outliers but have a mean prediction of the repartition.
+
+However both models have overfitting for first axis. Moreover, Linear regression as well as Elastic net regression make the hypothesis of a linear relationship between environemental data and RDA axis, which has not proven to be the case. it would be interesting to try more complex  models like k-Nearest Neighboors, Logit Regression, or random forest to try to improve the model, as the article of Aouabed et. al mentions @aouabedsoil2026. As a RDA was done on our dataset previously, we can't compare results obtained in this project with the scores of the models in the article.
+
 
 # 7. BIBLIOGRAPHY
