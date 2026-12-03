@@ -112,7 +112,7 @@ RDA_coordinates<-scores(RDA, display = "sites", choices = 1:3, scaling = 2)
 
 Visualisation of Axis 1 and 2:
 RDA1 represents ectomycorrhizal rate, with saprotrophs on negative values, so fungi not doing symbiosis, and  ectomycorrhizal on the positive side, linked with Relative abundance of ectomycorrhizal trees relEM, as they are found only in association with trees capable of mycorrhizal symbiosis.
-RDA2 however reprensents more the chemical properties of the soil and the climate, in negative values are located sites with high high precipitation, high c/N (humus accumulation) and high Ca, P, Mg. 
+RDA2 however represents more the chemical properties of the soil and the climate, in negative values are located sites with high high precipitation, high c/N (humus accumulation) and high Ca, P, Mg. 
 
 ```{r, echo=FALSE, fig.show="hold", out.width="50%"}
 ### Visualisation of the RDA ----
