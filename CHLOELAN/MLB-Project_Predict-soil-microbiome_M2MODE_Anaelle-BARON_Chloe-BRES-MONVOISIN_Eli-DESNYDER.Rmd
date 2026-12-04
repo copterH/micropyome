@@ -111,7 +111,9 @@ RDA_coordinates<-scores(RDA, display = "sites", choices = 1:3, scaling = 2)
 ```
 
 Visualisation of Axis 1 and 2:
-RDA1 represents ectomycorrhizal rate, with saprotrophs on negative values, so fungi not doing symbiosis, and  ectomycorrhizal on the positive side, linked with Relative abundance of ectomycorrhizal trees relEM, as they are found only in association with trees capable of mycorrhizal symbiosis.
+
+RDA1 represents ectomycorrhizal rate, with saprotrophs on negative values, so fungi not doing symbiosis, and ectomycorrhizal on the positive side, linked with Relative abundance of ectomycorrhizal trees relEM, as they are found only in association with trees capable of mycorrhizal symbiosis.
+
 RDA2 however represents more the chemical properties of the soil and the climate, in negative values are located sites with high high precipitation, high c/N (humus accumulation) and high Ca, P, Mg. 
 
 ```{r, echo=FALSE, fig.show="hold", out.width="50%"}
@@ -701,8 +703,10 @@ EN_scores_eval$MAE <- c(mae(fitted_values_proj$RDA1,EN_y1_est_eval$y_est),
 
 ```{r,echo=FALSE, fig.show="hold", out.width="50%"}
 
-plot(RDA, display = c("species", "reg"))# inertia on the axis by variable Y :  functional group
-plot(RDA, display = "wa")
+plot(RDA, display = c("species", "reg"), xlab = paste0("RDA1 (", perc[1], "%)"), 
+     ylab = paste0("RDA2 (", perc[2], "%)"))# inertia on the axis by variable Y :  functional group
+plot(RDA, display = "wa", xlab = paste0("RDA1 (", perc[1], "%)"), 
+     ylab = paste0("RDA2 (", perc[2], "%)"))
 points(fitted_values_proj[,1:2], col = "red", pch = 19)
 points(Ypredict_lm[, 1:2], col = "blue", pch = 19)  
 points(EN_predict_eval[, 1:2], col = "chartreuse3", pch = 19)
@@ -711,8 +715,10 @@ legend(x="bottomleft", legend=c("Observed(Final evaluation data)", "Predicted va
 
 
 ```{r,echo=FALSE, fig.show="hold", out.width="50%"}
-plot(RDA, choices = c(2,3), display = c("species", "reg"))# inertia on the axis by variable Y :  functional group
-plot(RDA, choices = c(2,3), display = "wa")
+plot(RDA, choices = c(2,3), display = c("species", "reg"), xlab = paste0("RDA2 (", perc[2], "%)"), 
+     ylab = paste0("RDA3 (", perc[3], "%)"))# inertia on the axis by variable Y :  functional group
+plot(RDA, choices = c(2,3), display = "wa", xlab = paste0("RDA2 (", perc[2], "%)"), 
+     ylab = paste0("RDA3 (", perc[3], "%)"))
 points(fitted_values_proj[,2:3], col = "red", pch = 19)
 points(Ypredict_lm[, 2:3], col = "blue", pch = 19)  
 points(EN_predict_eval[, 2:3], col = "chartreuse3", pch = 19)
@@ -723,8 +729,10 @@ legend(x="bottomleft", legend=c("Observed(Final evaluation data)", "Predicted va
 
 ```{r,echo=FALSE, fig.show="hold", out.width="50%"}
 
-plot(RDA, choices = c(1,3), display = c("species", "reg"))
-plot(RDA, choices = c(1,3), display = "wa")
+plot(RDA, choices = c(1,3), display = c("species", "reg"), xlab = paste0("RDA1 (", perc[1], "%)"), 
+     ylab = paste0("RDA3 (", perc[3], "%)"))
+plot(RDA, choices = c(1,3), display = "wa", xlab = paste0("RDA1 (", perc[1], "%)"), 
+     ylab = paste0("RDA3 (", perc[3], "%)"))
 points(fitted_values_proj[,c(1,3)], col = "red", pch = 19)
 points(Ypredict_lm[, c(1,3)], col = "blue", pch = 19)  
 points(EN_predict_eval[, c(1,3)], col = "chartreuse3", pch = 19)
@@ -747,7 +755,7 @@ print(LM_scores_eval)
 
 First we consider only the Linear model.
 We compare the scores between the train and the evaluation set, in order to detect if there is overfitting.
-For the first axis, the score of the evaluation is higher than the train score, meaning there is overfitting for the first axis. The scores are higher for the train of axis 2 and 3, therefore, there is no overfitting for second and the third axis.
+For the first axis, the score of the evaluation is higher than the train score, meaning there is overfitting for this axis. The scores are higher for the train of axis 2 and 3, therefore, there is no overfitting for them.
 
 
 _ELASTICNET_
@@ -783,7 +791,7 @@ Regarding these results, we can say that the best model between simple Linear Mo
 
 All models seems to predict with a greater accuracy the first axis, representing the ecological role of the fungi, which was the purpose of the RDA at first. Secondary interpretations are subtle, and so more difficults to predict by both RDA and linear models. Looking at the plots of the RDA, models do not represent the best the outliers but have a mean prediction of the repartition.
 
-However both models have overfitting for first axis. Moreover, Linear regression as well as Elastic net regression make the hypothesis of a linear relationship between environemental data and RDA axis, which has not proven to be the case. it would be interesting to try more complex  models like k-Nearest Neighboors, Logit Regression, or random forest to try to improve the model, as the article of Aouabed et. al mentions @aouabedsoil2026. As a RDA was done on our dataset previously, we can't compare results obtained in this project with the scores of the models in the article.
+However both models have overfitting for first axis. Moreover, Linear regression as well as Elastic net regression make the hypothesis of a linear relationship between environmental data and RDA axis, which has not proven to be the case. it would be interesting to try more complex  models like k-Nearest Neighboors, Logit Regression, or random forest to try to improve the model, as the article of Aouabed et. al mentions @aouabedsoil2026. As a RDA was done on our dataset previously, we can't compare results obtained in this project with the scores of the models in the article.
 
 
 # 7. BIBLIOGRAPHY
